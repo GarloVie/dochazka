@@ -84,6 +84,7 @@ input[type=time].inp.big:focus{padding:0 7px}
 /* forms */
 .form{flex:1;display:flex;flex-direction:column;gap:16px;padding:20px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:380px){#vDay .g3 input[type=time]{font-size:16px;padding-inline:5px}#vDay .g3 input[type=time]::-webkit-calendar-picker-indicator{margin:0;padding:2px;width:13px;height:13px}}
 .calc{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
 .calc span{font-size:12px;letter-spacing:1.5px;font-weight:500}
 .calc b{font-weight:900;font-size:30px;line-height:1}
@@ -125,12 +126,16 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
 .rcp b{font-size:16px;word-break:break-all}
 .rcp button{background:none;border:0;color:var(--yel);font-weight:700;font-size:13px;letter-spacing:1px;min-height:44px}
 #vExport .ft{background:var(--ink);flex-direction:column;margin-top:auto}
+#vExport [hidden]{display:none!important}
+#vExport button,#vExport a.btn{text-transform:uppercase}
 .xnote{font-size:12px;color:var(--soft);text-align:center}
 .xnote:empty{display:none}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:var(--ink);border:2px solid var(--ink);padding:10px 14px;display:none;gap:14px;align-items:center;z-index:30;max-width:92vw;font-size:15px;font-weight:500}
 .toast.on{display:flex}
 .toast button{background:var(--ink);color:var(--yel);border:0;min-height:36px;padding:0 12px;font-weight:700;letter-spacing:1px}
 </style>
+<link rel="stylesheet" href="invoice.css?v=faktura-4">
+<meta name="dochazka-gmail-client-id" content="126258618235-3kq5nmu8slrt5t4lunicm5ccc3q45bjl.apps.googleusercontent.com">
 </head>
 <body>
 
@@ -155,7 +160,7 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
       <button class="earn" id="earn" aria-label="Výdělek: přepnout celkem, rozpis, skrýt"></button>
     </div>
   </div>
-  <div class="colh"><span style="text-align:center">DEN</span><span>ČAS · AKCE</span><span style="text-align:right">HODIN</span></div>
+  <div class="colh"><span style="text-align:center">DEN</span><span>ČAS A ZAKÁZKA</span><span style="text-align:right">HODINY</span></div>
   <ul class="days" id="days"></ul>
   <footer class="ft month-actions">
     <button class="btn pri" id="todayQuick" type="button"><svg id="todayPlus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span id="todayLabel">Zapsat dnes</span></button>
@@ -174,20 +179,20 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
     <div class="g3">
       <div><label class="lbl" for="eOd">OD</label><input class="inp big" id="eOd" type="time" step="900"></div>
       <div><label class="lbl" for="eDo">DO</label><input class="inp big" id="eDo" type="time" step="900"></div>
-      <div><label class="lbl" for="eP">OBĚD (H)</label><input class="inp big" id="eP" inputmode="decimal" placeholder="0,5"></div>
+      <div><label class="lbl" for="eP">PAUZA (H)</label><input class="inp big" id="eP" inputmode="decimal" placeholder="0,5"></div>
     </div>
-    <div class="calc" id="eCalc"><span>POČET HODIN</span><b id="eH">–</b></div>
+    <div class="calc" id="eCalc"><span>ODPRACOVÁNO</span><b id="eH">–</b></div>
     <div><label class="lbl" for="eA">NÁZEV AKCE</label><input class="inp" id="eA" list="lA" placeholder="např. Relokace JMK Faurecia – Písek"><datalist id="lA"></datalist></div>
-    <div><label class="lbl" for="eZ">ZAKÁZKA</label><input class="inp" id="eZ" list="lZ" inputmode="numeric" placeholder="např. 26050163"><datalist id="lZ"></datalist></div>
+    <div><label class="lbl" for="eZ">ČÍSLO ZAKÁZKY</label><input class="inp" id="eZ" list="lZ" inputmode="numeric" placeholder="např. 26050163"><datalist id="lZ"></datalist></div>
     <div class="drow">
       <div><label class="lbl" for="eDi">DIETY</label><input class="inp big" id="eDi" inputmode="decimal" placeholder="0"></div>
       <div class="seg" role="group" aria-label="Měna diet"><button type="button" data-m="EUR" aria-pressed="true">EUR</button><button type="button" data-m="GBP" aria-pressed="false">GBP</button></div>
     </div>
-    <div><label class="lbl" for="eO">OSTATNÍ (KČ)</label><input class="inp" id="eO" inputmode="decimal" placeholder="0"></div>
+    <div><label class="lbl" for="eO">OSTATNÍ VÝDAJE (KČ)</label><input class="inp" id="eO" inputmode="decimal" placeholder="0"></div>
   </div>
   <footer class="ft light">
     <button class="btn pri" id="eSave">ULOŽIT DEN</button>
-    <div class="g2"><button class="btn out" id="eCopy">JAKO VČERA</button><button class="btn del" id="eDel">SMAZAT DEN</button></div>
+    <div class="g2"><button class="btn out" id="eCopy">KOPÍROVAT POSLEDNÍ</button><button class="btn del" id="eDel">SMAZAT ZÁZNAM</button></div>
   </footer>
 </section>
 
@@ -195,14 +200,14 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
 <section class="view" id="vExport">
   <header class="hd">
     <button class="ib l back" aria-label="Zpět na měsíc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg></button>
-    <div class="ttl">VÝKAZ</div>
+    <div class="ttl">MĚSÍČNÍ VÝKAZ</div>
     <span aria-hidden="true"></span>
   </header>
   <div class="xh"><h1 id="xMonth"></h1></div>
   <div class="card">
     <div class="top"><div class="xl">XLSX</div><div style="display:flex;flex-direction:column;gap:3px"><span class="fn" id="xName"></span><span class="hint" id="xDays"></span></div></div>
     <div class="sum">
-      <div><b id="xH"></b><small>hodin</small></div>
+      <div><b id="xH"></b><small>odpracováno</small></div>
       <div><b id="xDi"></b><small>diety</small></div>
       <div><b id="xE"></b><small>výdělek</small></div>
     </div>
@@ -210,9 +215,12 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
   <div class="rcp"><div><small>PŘÍJEMCE</small><b id="xTo"></b></div><button id="xChange">ZMĚNIT</button></div>
   <footer class="ft">
     <span class="xnote" id="xStatus" role="status"></span>
-    <button class="btn pri" id="xDl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 19h16"/></svg>STÁHNOUT EXCEL</button>
-    <button class="btn out-dark" id="xMail" aria-describedby="xMailHint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><polyline points="3 6 12 13 21 6"/></svg>OTEVŘÍT E-MAIL</button>
-    <span class="xnote" id="xMailHint">Stažený Excel přiložte k e-mailu ručně.</span>
+    <span class="xnote" id="xDraftStatus" role="status"></span>
+    <button class="btn pri" id="xDraft" type="button" disabled>PŘIPRAVIT E-MAIL</button>
+    <a class="btn pri" id="xDraftGoto" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener noreferrer" aria-describedby="xDraftStatus" hidden>ODESLAT E-MAIL</a>
+    <button class="btn out-dark" id="xDl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 19h16"/></svg>STÁHNOUT DOCHÁZKU</button>
+    <button class="btn out-dark" id="xMail" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><polyline points="3 6 12 13 21 6"/></svg>E-MAIL BEZ PŘÍLOHY</button>
+    <button class="btn out-dark" id="xInvoice" type="button">FAKTUROVAT</button>
     <button class="btn wh back">ZPĚT NA MĚSÍC</button>
   </footer>
 </section>
@@ -225,9 +233,9 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
     <span aria-hidden="true"></span>
   </header>
   <div class="form" style="gap:18px">
-    <div><label class="lbl" for="pName">JMÉNO A PŘÍJMENÍ</label><input class="inp big" id="pName" autocomplete="name" placeholder="např. Petr Česnek" style="font-size:18px"></div>
+    <div><label class="lbl" for="pName">JMÉNO A PŘÍJMENÍ</label><input class="inp big" id="pName" autocomplete="name" placeholder="např. Jan Novák" style="font-size:18px"></div>
     <div><label class="lbl" for="pMail">E-MAIL PRO ODESLÁNÍ DOCHÁZKY</label><input class="inp" id="pMail" type="email" placeholder="francova@eah.cz"></div>
-    <div><label class="lbl" for="pWage">HODINOVÁ MZDA</label><div class="suf"><input id="pWage" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Hodinová mzda, skrytá dokud pole neupravujete"><span>Kč/h</span></div></div>
+    <div><label class="lbl" for="pWage">HODINOVÁ MZDA</label><div class="suf"><input id="pWage" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Hodinová mzda, skrytá mimo úpravy"><span>Kč/h</span></div></div>
     <div>
       <span class="lbl">KURZ PRO PŘEPOČET DIET</span>
       <div class="g2" style="gap:10px">
@@ -236,15 +244,181 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
       </div>
       <button class="btn out" id="pRate" style="margin-top:8px;border-color:var(--navy);color:var(--navy)">NAČÍST AKTUÁLNÍ KURZ</button>
     </div>
-    <div><label class="lbl" for="pText">TEXT E-MAILU</label><textarea class="inp" id="pText"></textarea><div class="hint" style="margin-top:6px">Předmět: <span id="pSubj"></span></div></div>
+    <div><label class="lbl" for="pText">TEXT E-MAILU S VÝKAZEM</label><textarea class="inp" id="pText"></textarea><div class="hint" style="margin-top:6px">Předmět: <span id="pSubj"></span></div></div>
+    <div>
+      <button type="button" class="btn out" id="pInvoice">FAKTURAČNÍ ÚDAJE</button>
+    </div>
     <div>
       <span class="lbl">ZÁLOHA DAT</span>
-      <div class="hint" style="margin-bottom:8px">Data jsou uložená jen v tomto telefonu.</div>
-      <div class="g2"><button class="btn out" id="bk">STÁHNOUT ZÁLOHU</button><button class="btn out" id="rs">OBNOVIT</button></div>
+      <div class="hint" style="margin-bottom:8px">Záznamy jsou uložené v tomto prohlížeči.</div>
+      <div class="g2"><button class="btn out" id="bk">STÁHNOUT ZÁLOHU</button><button class="btn out" id="rs">OBNOVIT ZÁLOHU</button></div>
       <input type="file" id="rsf" accept=".json,application/json" hidden>
     </div>
   </div>
   <footer class="ft light"><button class="btn pri" id="pSave">ULOŽIT PROFIL</button></footer>
+</section>
+
+<!-- 5 · FAKTURACE -->
+<section class="view inv" id="vInvoice" aria-labelledby="invTitle">
+  <header class="hd">
+    <button class="ib l back" type="button" aria-label="Zpět na výkaz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <div class="ttl" id="invTitle">FAKTUROVAT</div><span aria-hidden="true"></span>
+  </header>
+  <div class="inv-body">
+    <div class="inv-intro">
+      <h1 id="invMonth">Faktura</h1>
+    </div>
+    <section class="inv-group">
+      <div class="inv-heading"><h2>Fakturační údaje</h2><button class="inv-link" id="invEditProfile" type="button">Upravit</button></div>
+      <p class="inv-muted" id="invParties"></p>
+    </section>
+    <section class="inv-group" aria-labelledby="invOrdersTitle">
+      <h2 id="invOrdersTitle">Objednávky</h2>
+      <input id="invFiles" type="file" accept=".pdf,application/pdf" multiple hidden>
+      <button class="btn pri" id="invChoose" type="button">NAHRÁT OBJEDNÁVKY</button>
+      <p class="inv-muted">1 Soubor PDF do 5 MB.</p>
+      <div id="invImportStatus" role="status" class="inv-muted"></div>
+      <div id="invOrderWarning" class="inv-feedback" role="status"></div>
+      <ul class="inv-files" id="invFailures"></ul>
+      <div id="invRows"></div>
+      <button class="btn out inv-add" id="invManual" type="button">PŘIDAT POLOŽKU RUČNĚ</button>
+    </section>
+    <section class="inv-group" aria-labelledby="invDatesTitle">
+      <h2 id="invDatesTitle">Termíny a platba</h2>
+      <div class="inv-grid">
+        <label>Datum vystavení<input class="inp" id="invIssue" type="date"></label>
+        <label>Splatnost<input class="inp" id="invDue" type="date"></label>
+        <label>Číslo faktury (volitelné)<input class="inp" id="invRef" maxlength="24" autocomplete="off" placeholder="Z evidence faktur"></label>
+        <label>Variabilní symbol<input class="inp" id="invVs" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+      </div>
+    </section>
+  </div>
+  <footer class="inv-footer">
+    <div class="inv-total"><span>Celkem k úhradě</span><strong id="invTotal">0,00 Kč</strong></div>
+    <div class="inv-pdf-actions">
+      <button class="btn pri" id="invPdf" type="button">OTEVŘÍT FAKTURU</button>
+      <button class="btn out" id="invDownload" type="button">STÁHNOUT</button>
+      <button class="btn out" id="invEmail" type="button">PŘIPRAVIT K FAKTURACI</button>
+    </div>
+    <div class="inv-feedback" id="invStatus" role="status" tabindex="-1"></div>
+  </footer>
+</section>
+<section class="view inv" id="vInvoicePreview" aria-labelledby="invPreviewTitle">
+  <header class="hd">
+    <button class="ib l back" type="button" aria-label="Zpět k faktuře"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <div class="ttl" id="invPreviewTitle" tabindex="-1">FAKTURA</div><span aria-hidden="true"></span>
+  </header>
+  <div class="inv-pdf-tools">
+    <div class="inv-pdf-pages" id="invPdfPages" role="group" aria-label="Stránky faktury" hidden>
+      <button class="inv-link" id="invPdfPrev" type="button" aria-label="Předchozí strana"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span id="invPdfCount" role="status"></span>
+      <button class="inv-link" id="invPdfNext" type="button" aria-label="Další strana"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <button class="inv-link inv-pdf-zoom" id="invPdfZoom" type="button" aria-pressed="false">Zvětšit</button>
+  </div>
+  <div class="inv-pdf-feedback" id="invPdfViewStatus" role="status"></div>
+  <div class="inv-pdf-stage" id="invPdfStage" tabindex="0" role="region" aria-label="Faktura">
+    <div class="inv-pdf-paper" id="invPdfPaper"></div>
+    <p class="inv-pdf-reader" id="invPdfPageText"></p>
+  </div>
+</section>
+<section class="view inv" id="vInvoiceMail" aria-labelledby="invMailTitle">
+  <header class="hd">
+    <button class="ib l back" type="button" aria-label="Zpět k faktuře"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <div class="ttl" id="invMailTitle" tabindex="-1">E-MAIL S FAKTUROU</div><span aria-hidden="true"></span>
+  </header>
+  <form id="invMailForm">
+    <div class="inv-body">
+      <div class="inv-intro">
+        <p>Faktura se přiloží ke konceptu. Zprávu odešlete až v Gmailu.</p>
+      </div>
+      <section class="inv-group">
+        <div class="inv-grid inv-mail-fields">
+          <label class="inv-wide">Komu<input class="inp" id="invMailTo" type="email" inputmode="email" maxlength="160" required></label>
+          <label class="inv-wide">Předmět<input class="inp" id="invMailSubject" maxlength="160" required></label>
+          <label class="inv-wide">Text zprávy<textarea class="inp" id="invMailBody" rows="5" maxlength="3000"></textarea></label>
+        </div>
+        <p class="inv-muted">Příloha: <strong id="invMailFile"></strong></p>
+      </section>
+    </div>
+    <footer class="inv-footer">
+      <div class="inv-pdf-actions">
+        <button class="btn pri" id="invDraft" type="submit">VYTVOŘIT KONCEPT V GMAILU</button>
+        <a class="btn pri" id="invDraftGoto" href="https://mail.google.com/mail/#drafts" target="_blank" rel="noopener noreferrer" aria-describedby="invMailStatus" hidden>POSLAT E-MAIL</a>
+      </div>
+      <div class="inv-feedback" id="invMailStatus" role="status"></div>
+    </footer>
+  </form>
+</section>
+<section class="view inv" id="vInvoiceProfile" aria-labelledby="invProfileTitle">
+  <header class="hd">
+    <button class="ib l back" type="button" aria-label="Zpět"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <div class="ttl" id="invProfileTitle">FAKTURAČNÍ ÚDAJE</div><span aria-hidden="true"></span>
+  </header>
+  <form id="invProfileForm">
+    <div class="inv-body">
+      <section class="inv-group">
+        <h2>Dodavatel</h2>
+        <div class="inv-grid">
+          <label class="inv-wide">Jméno nebo název<input class="inp" name="sellerName" maxlength="75" autocomplete="name"></label>
+          <label class="inv-wide">Adresa<textarea class="inp" name="sellerAddress" rows="2" maxlength="105" autocomplete="street-address"></textarea></label>
+          <div class="inv-wide inv-ares">
+            <label for="sellerIco">IČO</label>
+            <div class="inv-ares-row">
+              <input class="inp" id="sellerIco" name="sellerIco" inputmode="numeric" maxlength="8" aria-describedby="sellerAresStatus">
+              <button class="btn out inv-ares-button" id="sellerAres" type="button" aria-label="Načíst z ARES: údaje dodavatele">Načíst z ARES</button>
+            </div>
+            <div class="inv-ares-result" id="sellerAresStatus" role="status"></div>
+            <button type="button" class="inv-link" id="sellerAresApply" hidden>Použít nalezené údaje</button>
+          </div>
+          <label>DIČ (volitelné)<input class="inp" name="sellerDic" maxlength="16"></label>
+          <label>Plátce DPH<select class="inp" name="vat"><option value="no">Ne</option><option value="yes">Ano</option></select></label>
+          <label>Telefon<input class="inp" name="phone" type="tel" maxlength="28" autocomplete="tel"></label>
+          <label class="inv-wide">Kontaktní e-mail<input class="inp" name="email" type="email" maxlength="80" autocomplete="email"></label>
+        </div>
+        <p class="inv-muted">Faktury lze připravit pouze pro neplátce DPH.</p>
+      </section>
+      <section class="inv-group">
+        <h2>Odběratel</h2>
+        <div class="inv-grid">
+          <label class="inv-wide">Firma<input class="inp" name="buyerName" maxlength="85"></label>
+          <label class="inv-wide">Adresa odběratele<textarea class="inp" name="buyerAddress" rows="2" maxlength="105"></textarea></label>
+          <div class="inv-wide inv-ares">
+            <label for="buyerIco">IČO odběratele</label>
+            <div class="inv-ares-row">
+              <input class="inp" id="buyerIco" name="buyerIco" inputmode="numeric" maxlength="8" aria-describedby="buyerAresStatus">
+              <button class="btn out inv-ares-button" id="buyerAres" type="button" aria-label="Načíst z ARES: údaje odběratele">Načíst z ARES</button>
+            </div>
+            <div class="inv-ares-result" id="buyerAresStatus" role="status"></div>
+            <button type="button" class="inv-link" id="buyerAresApply" hidden>Použít nalezené údaje</button>
+          </div>
+          <label>DIČ odběratele<input class="inp" name="buyerDic" maxlength="16"></label>
+        </div>
+      </section>
+      <section class="inv-group">
+        <h2>Úhrada převodem</h2>
+        <div class="inv-grid">
+          <label class="inv-wide">Číslo účtu / kód banky<input class="inp" name="account" maxlength="24" placeholder="např. 123456789/0100"></label>
+          <label class="inv-wide">IBAN (volitelné)<input class="inp" name="iban" maxlength="38"></label>
+          <label>SWIFT (volitelné)<input class="inp" name="swift" maxlength="11"></label>
+          <label>Konstantní symbol<input class="inp" name="ks" inputmode="numeric" maxlength="4"></label>
+        </div>
+      </section>
+      <section class="inv-group">
+        <h2>E-mail pro faktury</h2>
+        <div class="inv-grid inv-mail-fields">
+          <label class="inv-wide">Příjemce faktur<input class="inp" name="invoiceTo" type="email" inputmode="email" maxlength="160"></label>
+          <label class="inv-wide">Výchozí předmět<input class="inp" name="invoiceSubject" maxlength="160" placeholder="Faktura za {mesic}"></label>
+          <label class="inv-wide">Výchozí text<textarea class="inp" name="invoiceBody" rows="4" maxlength="2500" placeholder="Výchozí text se doplní podle vybraného měsíce a čísla faktury."></textarea></label>
+        </div>
+        <p class="inv-muted">Prázdný předmět nebo text doplní aplikace. V šabloně lze použít {mesic}, {cislo} a {jmeno}.</p>
+      </section>
+    </div>
+    <footer class="inv-footer">
+      <button class="btn pri" type="submit">ULOŽIT FAKTURAČNÍ ÚDAJE</button>
+      <div class="inv-feedback" id="invProfileStatus" role="status"></div>
+    </footer>
+  </form>
 </section>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>VRÁTIT</button></div>
@@ -394,7 +568,7 @@ const ND = {"01-02":"Karina","01-03":"Radmila","01-04":"Diana","01-05":"Dalimil"
 const HOL = {'01-01':'Nový rok','05-01':'Svátek práce','05-08':'Den vítězství','07-05':'Cyril a Metoděj','07-06':'Mistr Jan Hus','09-28':'Den české státnosti','10-28':'Vznik Československa','11-17':'Den boje za svobodu','12-24':'Štědrý den','12-25':'1. svátek vánoční','12-26':'2. svátek vánoční'};
 function easter(y) { const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
 function holiday(y, m, d) { const k = String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0'); if (HOL[k]) return HOL[k]; const e = easter(y), t = new Date(y, m - 1, d).getTime(); if (t === new Date(e.getFullYear(), e.getMonth(), e.getDate() - 2).getTime()) return 'Velký pátek'; if (t === new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1).getTime()) return 'Velikonoční pondělí'; return null; }
-const DEF_TEXT = 'Dobrý den, paní Francová,\n\nv příloze Vám zasílám dokument týkající se evidence pracovní doby.\n\nS pozdravem,\n{jmeno}';
+const DEF_TEXT = 'Dobrý den,\n\nv příloze zasílám výkaz pracovní doby.\n\nS pozdravem\n{jmeno}';
 const $ = id => document.getElementById(id);
 const num = EAH.num;
 
@@ -408,7 +582,7 @@ try {
   }
 } catch (e) {}
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { toast('Data se nepodařilo uložit'); } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { toast('Změny se nepodařilo uložit.'); } };
 
 const monthKey = date => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
 let ym = st.ym || monthKey(new Date());
@@ -444,6 +618,8 @@ function show(id, push) {
 window.addEventListener('popstate', e => {
   cur = null;
   if (e.state?.v === 'vExport') { openReport(false); return; }
+  if (['vInvoice','vInvoiceProfile','vInvoicePreview','vInvoiceMail'].includes(e.state?.v)) { show(e.state.v); return; }
+  if (e.state?.v === 'vProfile') { show('vProfile'); return; }
   show('vMonth'); render();
 });
 document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => { if (history.state && history.state.v) history.back(); else { show('vMonth'); render(); } }));
@@ -508,8 +684,8 @@ $('earn').addEventListener('click', () => {
   const modes = ['celkem', 'rozpis', 'skryto'];
   st.earnMode = modes[(modes.indexOf(st.earnMode || 'celkem') + 1) % 3]; save();
   const t = totals();
-  if (st.earnMode === 'rozpis' && t.noWage) toast('Hodinovou mzdu doplníte v profilu');
-  else if (st.earnMode === 'rozpis' && t.missingRate) toast('Pro přepočet diet doplňte kurz v profilu');
+  if (st.earnMode === 'rozpis' && t.noWage) toast('Doplňte hodinovou mzdu v profilu.');
+  else if (st.earnMode === 'rozpis' && t.missingRate) toast('Doplňte kurz pro přepočet diet v profilu.');
   renderEarn(t);
 });
 function lists() {
@@ -558,7 +734,7 @@ document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click'
 function goMonth() { cur = null; if (history.state && history.state.v) history.back(); else { show('vMonth'); render(); } }
 $('eSave').addEventListener('click', () => {
   const e = read(), h = EAH.dayHours(e);
-  if (h !== null && h < 0) { toast('Čas „do“ je dřív než „od“'); return; }
+  if (h !== null && h < 0) { toast('Zkontrolujte časy směny a délku přestávky.'); return; }
   const empty = !Object.entries(e).some(([k, v]) => k !== 'mena' && v !== '');
   if (empty) delete monthData().days[cur]; else monthData().days[cur] = e;
   st.mena = mena; save(); goMonth();
@@ -575,11 +751,11 @@ function prevFilled(d) {
   }
   return null;
 }
-$('eCopy').addEventListener('click', () => { const p = prevFilled(cur); if (!p) { toast('Zatím není z čeho kopírovat'); return; } fill(Object.assign({}, p, {ostatni:''})); });
+$('eCopy').addEventListener('click', () => { const p = prevFilled(cur); if (!p) { toast('Není k dispozici žádný předchozí záznam.'); return; } fill(Object.assign({}, p, {ostatni:''})); });
 $('eDel').addEventListener('click', () => {
   const d = cur, k = ym, old = monthData().days[d];
   delete monthData().days[d]; save(); goMonth();
-  setTimeout(() => toast(d + '. den smazán', () => { st.months[k].days[d] = old; save(); render(); }), 50);
+  setTimeout(() => toast('Záznam smazán.', () => { st.months[k].days[d] = old; save(); render(); }), 50);
 });
 
 /* ---------- export ---------- */
@@ -587,9 +763,12 @@ function b64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let 
 const ascii = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '');
 const fileName = () => 'Evidence_pracovni_doby_' + ym + '_' + (ascii(st.profile.name) || 'dochazka') + '.xlsx';
 const XMIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-async function build() {
-  const [y, m] = parts();
-  const bytes = await EAH.fillTemplate(JSZip, b64(TPL_B64), {name:st.profile.name || '', year:y, month:m, days:monthData().days});
+function workbookInput() {
+  const [year, month] = parts();
+  return {name:st.profile.name || '', year, month, days:structuredClone(monthData().days)};
+}
+async function build(data = workbookInput()) {
+  const bytes = await EAH.fillTemplate(JSZip, b64(TPL_B64), data);
   return new Blob([bytes], {type:XMIME});
 }
 async function deliver(blob, name) {
@@ -604,10 +783,51 @@ async function deliver(blob, name) {
 }
 function subject() { const [y, m] = parts(); return 'Evidence pracovní doby – ' + EAH.MONTHS[m - 1].toLowerCase() + ' ' + y; }
 function mailText() { return (st.profile.text || DEF_TEXT).replace(/\{jmeno\}/g, st.profile.name || ''); }
+const reportButton = $('xDraft'), reportMailStatus = $('xDraftStatus'), reportDraftsLink = $('xDraftGoto');
+let reportVisit = 0, attendanceMail = null, attendanceMailLoading = null;
+const reportIsOpen = visit => visit === reportVisit && $('vExport').classList.contains('on');
+function openReportMail(visit) {
+  reportDraftsLink.hidden = true;
+  reportButton.hidden = false;
+  reportMailStatus.textContent = '';
+  const clientId = document.querySelector('meta[name="dochazka-gmail-client-id"]')?.content.trim();
+  if (!clientId) {
+    reportButton.disabled = true;
+    reportMailStatus.textContent = 'Gmail není nastavený. Výkaz lze stáhnout a přiložit ručně.';
+    return;
+  }
+  if (attendanceMail) { attendanceMail.open(visit); return; }
+  reportButton.disabled = true;
+  reportButton.textContent = 'NAČÍTÁM GMAIL…';
+  attendanceMailLoading ??= import('./attendance-mail.mjs?v=vykaz-mail-1').then(mod => {
+    attendanceMail = mod.connectAttendanceMail({
+      clientId, button:reportButton, status:reportMailStatus, draftsLink:reportDraftsLink,
+      isOpen:reportIsOpen, build,
+      snapshot:() => ({
+        workbook:workbookInput(), recipient:(st.profile.email || '').trim(),
+        subject:subject(), body:mailText(), filename:fileName()
+      }),
+      onIncomplete:() => { openProfile(); toast('Doplňte jméno a platný e-mail příjemce výkazu v profilu.'); }
+    });
+    return attendanceMail;
+  }).catch(error => { attendanceMailLoading = null; throw error; });
+  attendanceMailLoading.then(mail => {
+    if (reportIsOpen(visit)) mail.open(visit);
+  }).catch(() => {
+    if (!reportIsOpen(visit)) return;
+    reportButton.disabled = false;
+    reportButton.textContent = 'ZKUSIT GMAIL ZNOVU';
+    reportMailStatus.textContent = 'Gmail se nepodařilo načíst. Výkaz lze stáhnout a přiložit ručně.';
+  });
+}
+reportButton.addEventListener('click', () => {
+  if (attendanceMail) void attendanceMail.submit(reportVisit);
+  else openReportMail(reportVisit);
+});
 function openReport(push = true) {
   const [y, m] = parts(), month = EAH.MONTHS[m - 1], t = totals();
   $('xMonth').textContent = month[0].toLocaleUpperCase('cs-CZ') + month.slice(1).toLocaleLowerCase('cs-CZ') + ' ' + y;
-  $('xName').textContent = fileName();
+  $('xName').textContent = 'Výkaz pracovní doby';
   $('xDays').textContent = 'Zapsané dny: ' + t.D;
   $('xH').textContent = fmtH(t.H);
   $('xDi').textContent = dietyText(t);
@@ -615,18 +835,19 @@ function openReport(push = true) {
   $('xTo').textContent = st.profile.email || '—';
   $('xStatus').textContent = '';
   show('vExport', push);
+  openReportMail(++reportVisit);
 }
 $('exp').addEventListener('click', () => openReport());
 $('xDl').addEventListener('click', async () => {
-  if (!st.profile.name) { openProfile(); toast('Nejdřív vyplňte jméno v profilu'); return; }
+  if (!st.profile.name) { openProfile(); toast('Pro stažení výkazu vyplňte jméno v profilu.'); return; }
   const button = $('xDl'), filename = fileName();
   button.disabled = true;
-  $('xStatus').textContent = 'Připravuji Excel…';
+  $('xStatus').textContent = 'Připravuji výkaz…';
   try {
     const r = await deliver(await build(), filename);
-    $('xStatus').textContent = r === 'ok' ? 'Excel připraven ke stažení.' : 'Stažení zrušeno. Zkuste to znovu.';
+    $('xStatus').textContent = r === 'ok' ? 'Výkaz je připravený ke stažení.' : 'Stažení bylo zrušeno.';
   } catch (e) {
-    $('xStatus').textContent = 'Export se nepovedl: ' + (e.message || e);
+    $('xStatus').textContent = 'Výkaz se nepodařilo vytvořit. Zkuste to znovu.';
   } finally { button.disabled = false; }
 });
 $('xChange').addEventListener('click', () => openProfile());
@@ -637,6 +858,28 @@ $('xMail').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = href; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); a.remove();
 });
+
+/* ---------- invoice, loaded only when opened ---------- */
+let invoiceApp;
+function openInvoicePanel(panel) {
+  const openingView = document.querySelector('.view.on')?.id;
+  invoiceApp ??= import('./invoice-ui.mjs?v=terminy-1').then(mod=>mod.connectInvoice({
+    show: id=>show(id,true),
+    reportMonth: ()=>ym,
+    getProfile: ()=>({...st.invoiceProfile, sellerName:st.invoiceProfile?.sellerName || st.profile.name || ''}),
+    saveProfile: p=>{
+      const previous = st.invoiceProfile;
+      st.invoiceProfile = p;
+      try { localStorage.setItem(KEY, JSON.stringify(st)); }
+      catch (e) { st.invoiceProfile = previous; throw e; }
+    }
+  })).catch(error=>{invoiceApp=null; throw error;});
+  invoiceApp.then(ui=>{
+    if (document.querySelector('.view.on')?.id === openingView) ui[panel]();
+  }).catch(()=>toast('Fakturaci se nepodařilo otevřít. Zkuste to znovu.'));
+}
+$('xInvoice').addEventListener('click', ()=>openInvoicePanel('open'));
+$('pInvoice').addEventListener('click', ()=>openInvoicePanel('openProfile'));
 
 /* ---------- profile ---------- */
 function openProfile() {
@@ -652,8 +895,8 @@ function profEx() { $('pSubj').textContent = subject(); }
 $('toProfile').addEventListener('click', openProfile);
 $('pSave').addEventListener('click', () => {
   const p = readProfile();
-  if (p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('E-mail nevypadá správně'); return; }
-  st.profile = p; save(); goMonth(); setTimeout(() => toast('Profil uložen'), 50);
+  if (p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) { toast('Zkontrolujte e-mailovou adresu příjemce.'); return; }
+  st.profile = p; save(); goMonth(); setTimeout(() => toast('Profil byl uložen.'), 50);
 });
 async function getJSON(u) { const r = await fetch(u, {cache:'no-store'}); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadRates() {
@@ -681,15 +924,15 @@ $('pRate').addEventListener('click', async () => {
     const r = await loadRates();
     $('pEur').value = nf(r.e, 3); $('pGbp').value = nf(r.g, 3);
     st.profile.rateDate = czDate(r.date);
-    toast('Kurz ' + r.src + (r.date ? ' ze dne ' + czDate(r.date) : '') + ' načten, uložte profil');
-  } catch (e) { toast('Kurz se nepodařilo načíst, zkontrolujte připojení nebo ho zadejte ručně'); }
+    toast('Kurz ' + r.src + (r.date ? ' ze dne ' + czDate(r.date) : '') + ' byl načten. Změny potvrďte uložením profilu.');
+  } catch (e) { toast('Kurz se nepodařilo načíst. Zkontrolujte připojení nebo zadejte kurz ručně.'); }
   $('pRate').disabled = false; $('pRate').textContent = 'NAČÍST AKTUÁLNÍ KURZ';
 });
 
 /* ---------- backup ---------- */
 $('bk').addEventListener('click', async () => {
   const r = await deliver(new Blob([JSON.stringify(st, null, 1)], {type:'application/json'}), 'dochazka-zaloha-' + new Date().toISOString().slice(0, 10) + '.json');
-  if (r === 'ok') toast('Záloha je ve Stažených souborech');
+  if (r === 'ok') toast('Záloha byla stažena.');
 });
 $('rs').addEventListener('click', () => $('rsf').click());
 $('rsf').addEventListener('change', async () => {
@@ -701,8 +944,8 @@ $('rsf').addEventListener('change', async () => {
     st.profile = Object.assign({name:'', email:'francova@eah.cz', wage:'', eur:'', gbp:'', text:DEF_TEXT, rateDate:''}, s.profile || {});
     if (!st.profile.name && s.name) st.profile.name = s.name;
     save(); openProfile();
-    toast('Záloha obnovena', () => { st = JSON.parse(old); save(); openProfile(); });
-  } catch (e) { toast('Tohle není platná záloha'); }
+    toast('Záloha byla obnovena.', () => { st = JSON.parse(old); save(); openProfile(); });
+  } catch (e) { toast('Soubor není platnou zálohou Docházky.'); }
   $('rsf').value = '';
 });
 
@@ -715,8 +958,8 @@ function toast(msg, u) {
 $('tUndo').addEventListener('click', () => { if (undo) undo(); $('toast').classList.remove('on'); });
 
 render();
-if (!st.profile.name) setTimeout(() => toast('Začněte vyplněním profilu (menu vpravo nahoře)'), 400);
-try { if ('serviceWorker' in navigator && window.self === window.top && location.protocol === 'https:') navigator.serviceWorker.register('sw.js'); } catch (e) {}
+if (!st.profile.name) setTimeout(() => toast('Začněte vyplněním údajů v profilu.'), 400);
+try { if ('serviceWorker' in navigator && window.self === window.top && window.isSecureContext) navigator.serviceWorker.register('sw.js'); } catch (e) {}
 }
 </script>
 </body>

@@ -1,0 +1,63 @@
+#vInvoice,#vInvoiceProfile{color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+.inv [hidden]{display:none!important}
+.inv-body{width:100%;padding:20px 16px 24px}
+.inv-intro{padding:5px 0 19px}
+.inv h1{font-size:clamp(23px,6.5vw,32px);line-height:1.13;letter-spacing:-.03em;margin:0 0 8px}
+.inv h2{font-size:17px;margin:0 0 10px;line-height:1.25}
+.inv p{font-size:14px;line-height:1.5;margin:0;color:#465363}
+.inv .inv-muted{margin:8px 0 0;font-size:13px;overflow-wrap:anywhere}
+.inv-group{padding:16px 0;border-top:1px solid #dfe4ec}
+.inv-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.inv-heading h2{margin-bottom:0}
+.inv-link{font:inherit;font-size:14px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:3px;background:none;border:0;min-height:44px;padding:4px 0 4px 10px}
+.inv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inv-grid label{display:flex;min-width:0;flex-direction:column;justify-content:end;gap:5px;font-weight:600;font-size:13px;color:#303d50}
+.inv-grid .inp{min-width:0;height:46px;color:var(--ink);background:#fff}
+.inv-grid textarea.inp{min-height:62px;padding:9px 11px;resize:vertical}
+.inv-grid .inv-wide{grid-column:1/-1}
+.inv-row{background:#f6f8fb;border:1px solid #dbe3eb;padding:11px 12px 12px;margin:12px 0 0}
+.inv-row .inv-rowhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.inv-rowhead strong{font-size:14px;overflow-wrap:anywhere}
+.inv-rowhead .inv-link{font-size:12px}
+.inv-files{list-style:none;padding:0;margin:0}
+.inv-files li{padding:10px 0 4px;border-bottom:1px solid #dfe4ec;font-size:13px;color:#7e251d;overflow-wrap:anywhere}
+.inv-files li span{display:block;line-height:1.4;margin-top:3px}
+.inv-files .inv-link{margin-right:12px;padding-left:0}
+.inv .inv-add{margin-top:12px}
+.inv .btn{font-size:clamp(11px,3.8vw,14px);letter-spacing:.065em;min-height:46px}
+.inv-footer{background:#eef2f8;border-top:1px solid #dbe2ed;margin-top:auto;padding:13px 16px calc(13px + env(safe-area-inset-bottom))}
+.inv-total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;font-size:14px}
+.inv-total strong{font-size:20px;color:var(--navy);white-space:nowrap}
+.inv-feedback{font-size:13px;line-height:1.5;color:var(--navy)}
+.inv-feedback:not(:empty){margin-top:8px}
+.inv-feedback[data-error]{color:#8f2e21}
+.inv-feedback ul{margin:0;padding-left:18px}
+.inv #invProfileForm{display:flex;flex-direction:column;flex:1}
+.inv ::selection{background:#dce7fe;color:#12294e}
+.inv-ares-row{display:flex;align-items:center;gap:8px;margin-top:5px}
+.inv-ares-row .inp{flex:1}
+.inv .inv-ares-button{width:auto;flex-shrink:0;padding:0 10px;letter-spacing:0;font-size:13px;font-weight:700}
+.inv-ares-result{white-space:pre-line;font-size:13px;line-height:1.45;color:#354861;overflow-wrap:anywhere}
+.inv-ares-result:not(:empty){margin-top:7px}
+.inv-ares-result[data-error]{color:#8f2e21}
+.inv .inv-ares .inv-link{padding-left:0}
+#vInvoicePreview{background:#eef2f8}
+.inv-pdf-tools{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:4;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 12px;background:#fff;border-bottom:1px solid #d5dce6}
+.inv-pdf-pages{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;white-space:nowrap}
+.inv-pdf-tools .inv-link{padding:0 10px;display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+.inv-pdf-tools .inv-link:disabled{opacity:.42;cursor:default}
+.inv-pdf-zoom{margin-left:auto}
+.inv-pdf-stage{min-width:0;width:100%;overflow:auto;padding:10px 8px 18px;outline-offset:-3px}
+.inv-pdf-paper{width:100%;background:#fff;box-shadow:0 2px 6px #26395626}
+.inv-pdf-stage.is-zoom .inv-pdf-paper{width:max(100%,720px)}
+.inv-pdf-paper canvas{display:block;width:100%;height:auto}
+.inv-pdf-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:pre-line}
+.inv-pdf-feedback:not(:empty){padding:8px 12px;color:#465363;font-size:13px}
+
+.inv-pdf-actions{display:grid;gap:8px}
+
+.inv #invMailForm{display:flex;flex-direction:column;flex:1}
+.inv-mail-fields textarea.inp{min-height:110px}
+.inv #invDraftGoto{border:1px solid var(--ink);height:auto;padding:10px 6px}
