@@ -288,7 +288,7 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
       <div class="inv-grid">
         <label>Datum vystavení<input class="inp" id="invIssue" type="date"></label>
         <label>Splatnost<input class="inp" id="invDue" type="date"></label>
-        <label>Číslo faktury (volitelné)<input class="inp" id="invRef" maxlength="24" autocomplete="off" placeholder="Z evidence faktur"></label>
+        <label>Číslo faktury<input class="inp" id="invRef" maxlength="24" autocomplete="off" placeholder="Z evidence faktur"></label>
         <label>Variabilní symbol<input class="inp" id="invVs" inputmode="numeric" maxlength="10" autocomplete="off"></label>
       </div>
     </section>
@@ -868,7 +868,7 @@ $('xMail').addEventListener('click', () => {
 let invoiceApp;
 function openInvoicePanel(panel) {
   const openingView = document.querySelector('.view.on')?.id;
-  invoiceApp ??= import('./invoice-ui.mjs?v=archiv-1').then(mod=>mod.connectInvoice({
+  invoiceApp ??= import('./invoice-ui.mjs?v=finalni-1').then(mod=>mod.connectInvoice({
     show: id=>show(id,true),
     reportMonth: ()=>ym,
     getProfile: ()=>({...st.invoiceProfile, sellerName:st.invoiceProfile?.sellerName || st.profile.name || ''}),

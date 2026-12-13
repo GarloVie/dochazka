@@ -125,7 +125,6 @@ export async function buildInvoicePdf({profile:p, meta:m, rows, total}) {
   const pages=pdf.getNumberOfPages();
   for(let i=1;i<=pages;i++){
     pdf.setPage(i);line(275);
-    write('Doklad nebyl vystaven.',16,281,8,color.muted);
     write(i+' / '+pages,194,281,8,color.muted,{align:'right'});
   }
   return pdf.output('blob');

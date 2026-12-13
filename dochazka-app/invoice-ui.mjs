@@ -1,6 +1,6 @@
 import {amountInCents, checkInvoice, money, priceInput, priceLine} from './invoice-core.mjs?v=texty-1';
 import {defaultDue,invoiceDates,invoicePeriod} from './invoice-calendar.mjs?v=terminy-1';
-import {buildInvoicePdf, openInvoicePreview, readOrder} from './invoice-pdf.mjs?v=texty-1';
+import {buildInvoicePdf, openInvoicePreview, readOrder} from './invoice-pdf.mjs?v=finalni-1';
 import {aresIco, aresLookup} from './ares.mjs?v=texty-1';
 import {gmailGuest} from './gmail-auth.mjs';
 import {createGmailDraft, isDraftRecipient, makeDraft} from './gmail-draft.mjs?v=texty-1';
@@ -324,6 +324,7 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
     applyZoom(false);
     showPreviewPage(frame,1);
     $('invPreviewBack').setAttribute('aria-label',backLabel);
+    setText($('invPreviewTitle'),source===view?'NÁHLED FAKTURY':'FAKTURA');
     show('vInvoicePreview');
     $('invPreviewTitle').focus({preventScroll:true});
     if(old) void old.close();
@@ -531,10 +532,16 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
     inputFeedback=true;
     const c=updateTotals();
     if(c.errors.length) {status.focus();return;}
+    const invoiceNumber=ref.value.trim();
+    if(action!=='open' && !invoiceNumber) {
+      displayErrors(['Pro stažení nebo přiložení faktury k e-mailu doplňte číslo faktury.']);
+      ref.focus();
+      return;
+    }
     inputFeedback=false;generating=true;updateTotals();
     setText(status,'Připravuji PDF…');
     const p=profile();
-    const meta={month,issue:issue.value,due:due.value,ref:ref.value.trim(),vs:vs.value.trim()};
+    const meta={month,issue:issue.value,due:due.value,ref:invoiceNumber,vs:vs.value.trim()};
     try {
       const input={profile:p,meta,rows:c.rows.map(r=>({number:r.number.trim(),description:r.description.trim(),
         quantity:r.quantity.trim(),unitCents:amountInCents(r.unit),cents:r.cents})),total:c.total};
