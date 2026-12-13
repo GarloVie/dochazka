@@ -8,7 +8,7 @@ Ve **Výkazu** tlačítko **PŘIPRAVIT E-MAIL** uloží do vybraného Gmail úč
 
 ## Faktura
 
-V **Profil → Fakturační údaje** nastav dodavatele, odběratele a účet. Potom v **Výkaz → Fakturovat** načti naceněné textové PDF objednávky EAH z POHODY, zkontroluj řádky, datum vystavení a splatnost a tlačítkem **Otevřít fakturu** zobraz pracovní PDF přímo v aplikaci. Samostatné **Stáhnout** uloží tentýž návrh jako PDF; samotné otevření nic nestahuje. Oficiální číslo případně přepiš z evidence faktur. Aplikace sama fakturu nevystavuje, nearchivuje a neodesílá.
+V **Profil → Fakturační údaje** nastav dodavatele, odběratele a účet. Potom v **Výkaz → Fakturovat** načti naceněné textové PDF objednávky EAH z POHODY, zkontroluj řádky, datum vystavení a splatnost a tlačítkem **Otevřít fakturu** zobraz pracovní PDF přímo v aplikaci. Samostatné **Stáhnout** uloží tentýž návrh jako PDF; samotné otevření nic nestahuje. Oficiální číslo případně přepiš z evidence faktur. Aplikace fakturu automaticky nevystavuje ani neodesílá.
 
 První verze: neplátce DPH, CZK, jedna položka na objednávku, maximálně 20 vstupů a 5 MB na PDF. Skeny, neznámé šablony nebo nepodporované rozložení se zadávají ručně. Automatický import kontroluje shodu IČO, ceny a součtu; při rozporu nedoplní vlastní hodnotu. Datum vystavení je předvolené na poslední den fakturovaného měsíce a splatnost na poslední den následujícího měsíce. Ve výkazu aktuálního nebo budoucího měsíce se předvolí poslední uzavřený měsíc. Při výběru staršího výkazu se použije jeho měsíc. Obě data lze upravit a import objednávek je nepřepisuje.
 
@@ -20,3 +20,7 @@ Jednotkové testy: `node --test tests/*.test.mjs`.
 V nastavení dodavatele a odběratele lze na výslovný klik načíst název, sídlo a případné DIČ z veřejného ARES. Prohlížeč při tom odešle jen zadané IČO, bez přihlašování a bez dat objednávek. Přepsání jiného už vyplněného údaje vyžaduje potvrzení ve formuláři. Plátcovství DPH, kontakt a bankovní údaje se nedoplňují. Bez internetu zůstává ruční zadání funkční.
 
 Pod stažením je **PŘIPRAVIT K FAKTURACI**. Pro faktury jde v nastavení uložit nezávislý výchozí e-mail příjemce, předmět a text. Adresa pro docházku se nepoužije. Tlačítko nejprve zobrazí rozpracovanou zprávu. Teprve po výslovném potvrzení a přihlášení uloží PDF do konceptu vybraného účtu Gmail. Po uložení se zobrazí **POSLAT E-MAIL**, které otevře Rozepsané v Gmailu. Zprávu odešlete ručně. Tvorba náhledu a stažení zůstávají offline; k uložení konceptu je nutný internet a Gmail účet povolený v testovacím projektu Google.
+
+## Odeslané faktury
+
+V **Profil → Odeslané faktury** lze přidat PDF, otevřít nebo stáhnout uložené doklady a odebrat je z přehledu. Po ručním odeslání v Gmailu lze v aplikaci zvolit **ULOŽIT MEZI ODESLANÉ**. Ukládá se původní PDF z konceptu. Aplikace sama nečte, zda byl e-mail odeslaný. Přehled je jen v prohlížeči, nesynchronizuje se a PDF nejsou součástí zálohy docházky.

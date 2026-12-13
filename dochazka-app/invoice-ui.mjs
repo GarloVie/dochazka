@@ -5,6 +5,7 @@ import {aresIco, aresLookup} from './ares.mjs?v=texty-1';
 import {gmailGuest} from './gmail-auth.mjs';
 import {createGmailDraft, isDraftRecipient, makeDraft} from './gmail-draft.mjs?v=texty-1';
 import {invoiceMailCopy} from './invoice-mail-copy.mjs?v=faktura-6';
+import {archiveInvoice,listArchivedInvoices,removeArchivedInvoice} from './invoice-archive.mjs?v=archiv-1';
 
 const $ = id=>document.getElementById(id);
 const setText = (node,value)=>{node.textContent=value; return node;};
@@ -301,21 +302,101 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
     if(preparedPdf?.key!==key) preparedPdf={key,blob:await buildInvoicePdf(input)};
     return preparedPdf.blob;
   }
-  function downloadInvoice(blob,meta) {
+  function downloadPdf(blob,filename) {
     const url=URL.createObjectURL(blob);
     const anchor=el('a');
     anchor.href=url;
-    anchor.download=invoiceFilename(meta);
+    anchor.download=filename;
     document.body.append(anchor);
     try {anchor.click();}
     finally {anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30_000);}
   }
+  async function viewPdf(blob,source,backLabel) {
+    const next=await openInvoicePreview(blob);
+    let frame;
+    try {frame=await next.render(1);}
+    catch(error) {await next.close();throw error;}
+    if(!source.classList.contains('on')) {await next.close();return;}
+    const old=previewDoc;
+    previewDoc=next;
+    previewBusy=false;
+    $('invPdfPages').hidden=next.totalPages===1;
+    applyZoom(false);
+    showPreviewPage(frame,1);
+    $('invPreviewBack').setAttribute('aria-label',backLabel);
+    show('vInvoicePreview');
+    $('invPreviewTitle').focus({preventScroll:true});
+    if(old) void old.close();
+  }
+
+  const archiveView=$('vInvoiceArchive'), archiveList=$('invArchiveList'), archiveEmpty=$('invArchiveEmpty');
+  const archiveAdd=$('invArchiveAdd'), archiveFile=$('invArchiveFile'), archiveStatus=$('invArchiveStatus');
+  let archiveBusy=false, archiveLoad=0;
+  function archiveMessage(value,error=false) {
+    setText(archiveStatus,value);archiveStatus.toggleAttribute('data-error',error);
+  }
+  function archiveError(error) {
+    return error?.name==='QuotaExceededError' ? 'V prohlížeči není dost místa pro další fakturu.'
+      : (error?.name==='Error' && error.message) || 'Místní úložiště faktur není dostupné.';
+  }
+  async function renderArchive() {
+    const load=++archiveLoad;
+    archiveEmpty.hidden=true;
+    try {
+      const records=await listArchivedInvoices();
+      if(load!==archiveLoad) return;
+      archiveList.replaceChildren();
+      archiveEmpty.hidden=records.length>0;
+      for(const row of records) {
+        const card=el('li');
+        const date=new Intl.DateTimeFormat('cs-CZ',{dateStyle:'medium'}).format(new Date(row.addedAt));
+        const actions=el('div','inv-archive-actions');
+        actions.append(action('OTEVŘÍT PDF',async()=>{
+          archiveMessage('');
+          try {await viewPdf(row.blob,archiveView,'Zpět na odeslané faktury');}
+          catch {archiveMessage('PDF se nepodařilo otevřít.',true);}
+        }),action('STÁHNOUT PDF',()=>downloadPdf(row.blob,row.name)),action('ODEBRAT',async()=>{
+          if(archiveBusy || !window.confirm('Odebrat tuto fakturu z přehledu? Gmail ani původní soubor se nezmění.')) return;
+          archiveBusy=true;
+          archiveAdd.disabled=true;
+          try {
+            await removeArchivedInvoice(row.id);
+            archiveMessage('Faktura byla odebrána.');
+            await renderArchive();
+          } catch(error) {archiveMessage(archiveError(error),true);}
+          finally {archiveBusy=false;archiveAdd.disabled=false;}
+        }));
+        card.append(el('strong',null,row.name),el('p','inv-muted','Uloženo '+date),actions);
+        archiveList.append(card);
+      }
+    } catch(error) {
+      if(load===archiveLoad) archiveMessage(archiveError(error),true);
+    }
+  }
+  function openArchive() {
+    archiveMessage('');
+    show('vInvoiceArchive');
+    void renderArchive();
+  }
+  archiveAdd.addEventListener('click',()=>archiveFile.click());
+  archiveFile.addEventListener('change',async()=>{
+    const file=archiveFile.files[0];archiveFile.value='';
+    if(!file || archiveBusy) return;
+    archiveBusy=true;archiveAdd.disabled=true;
+    try {
+      const added=await archiveInvoice(file,file.name);
+      archiveMessage(added?'Faktura byla přidána.':'Tato faktura už je v přehledu.');
+      await renderArchive();
+    } catch(error) {archiveMessage(archiveError(error),true);}
+    finally {archiveBusy=false;archiveAdd.disabled=false;}
+  });
+
   const mailForm=$('invMailForm'), mailView=$('vInvoiceMail'), mailStatus=$('invMailStatus');
-  const draftButton=$('invDraft'), draftGoto=$('invDraftGoto');
+  const draftButton=$('invDraft'), draftGoto=$('invDraftGoto'), archiveConfirm=$('invArchiveConfirm');
   const mailFields=[$('invMailTo'),$('invMailSubject'),$('invMailBody')];
   const clientId=document.querySelector('meta[name="dochazka-gmail-client-id"]')?.content.trim();
   const gmail=clientId?gmailGuest(clientId):null;
-  let mailInput=null, mailPending=false, lastDraftKey='', ambiguousKey='';
+  let mailInput=null, mailPending=false, lastDraftKey='', ambiguousKey='', lastDraftPdf=null, archiving=false;
   let mailEpoch=0;
   window.addEventListener('popstate', ()=>{
     mailEpoch++;
@@ -327,6 +408,7 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
   const mailValues=()=>[mailFields[0].value.trim(),mailFields[1].value.trim(),mailFields[2].value];
   const mailKey=(input,values)=>JSON.stringify([input,...values]);
   function showDraftOutcome(saved, focus=false) {
+    archiveConfirm.hidden=true;
     setText(draftGoto,saved ? 'POSLAT E-MAIL' : 'OTEVŘÍT ROZEPSANÉ');
     draftButton.hidden=true;
     draftGoto.hidden=false;
@@ -344,6 +426,7 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
     if(mailPending || draftGoto.hidden) return;
     if(showPreviousOutcome(mailKey(mailInput,mailValues()))) return;
     draftGoto.hidden=true;
+    archiveConfirm.hidden=true;
     draftButton.hidden=false;
     draftButton.disabled=false;
     mailMessage('');
@@ -360,6 +443,7 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
     setText($('invMailFile'),invoiceFilename(m));
     draftButton.hidden=false;
     draftGoto.hidden=true;
+    archiveConfirm.hidden=true;
     draftButton.disabled=true;
     mailMessage('');
     show('vInvoiceMail');
@@ -406,6 +490,7 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
       uploading=true;
       await createGmailDraft(token,message);
       lastDraftKey=key;
+      lastDraftPdf={blob:attachment,name:invoiceFilename(input.meta)};
       if(active()) showDraftOutcome(true,true);
     } catch (error) {
       const uncertain=uploading && (error instanceof TypeError || error instanceof SyntaxError ||
@@ -421,6 +506,25 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
       draftButton.disabled=false;
       if(view.classList.contains('on')) updateTotals();
     }
+  });
+  draftGoto.addEventListener('click',()=>{
+    if(!lastDraftPdf || !mailInput || mailKey(mailInput,mailValues())!==lastDraftKey) return;
+    archiveConfirm.hidden=false;
+    mailMessage('Po ručním odeslání v Gmailu můžete fakturu uložit mezi odeslané.');
+  });
+  archiveConfirm.addEventListener('click',async()=>{
+    const entry=lastDraftPdf;
+    if(!entry || archiving || archiveConfirm.hidden) return;
+    archiving=true;archiveConfirm.disabled=true;
+    try {
+      const added=await archiveInvoice(entry.blob,entry.name);
+      if(mailView.classList.contains('on') && lastDraftPdf===entry && !archiveConfirm.hidden) {
+        archiveConfirm.hidden=true;
+        mailMessage(added?'Faktura je v profilu v přehledu Odeslané faktury.':'Tato faktura už je mezi odeslanými.');
+      }
+    } catch(error) {
+      if(mailView.classList.contains('on') && lastDraftPdf===entry) mailMessage(archiveError(error),true);
+    } finally {archiving=false;archiveConfirm.disabled=false;}
   });
   async function runInvoice(action) {
     if(busy || generating) return;
@@ -442,30 +546,17 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
       const blob=await pdfOf(input);
       if(!view.classList.contains('on')) return;
       if(action==='download') {
-        downloadInvoice(blob,meta);
+        downloadPdf(blob,invoiceFilename(meta));
         setText(status,'Faktura je připravená ke stažení.');
         return;
       }
-      const next=await openInvoicePreview(blob);
-      let frame;
-      try {frame=await next.render(1);}
-      catch(error) {await next.close();throw error;}
-      if(!view.classList.contains('on')) {await next.close();return;}
-      const old=previewDoc;
-      previewDoc=next;
-      previewBusy=false;
-      $('invPdfPages').hidden=next.totalPages===1;
-      applyZoom(false);
-      showPreviewPage(frame,1);
+      await viewPdf(blob,view,'Zpět k faktuře');
       setText(status,'');
-      show('vInvoicePreview');
-      $('invPreviewTitle').focus({preventScroll:true});
-      if(old) void old.close();
     } catch(e) {setText(status,e?.message || 'PDF se nepodařilo vytvořit.');status.setAttribute('data-error','');}
     finally {generating=false;updateTotals();}
   }
   $('invPdf').addEventListener('click',()=>runInvoice('open'));
   $('invDownload').addEventListener('click',()=>runInvoice('download'));
   $('invEmail').addEventListener('click',()=>runInvoice('mail'));
-  return {open,openProfile};
+  return {open,openProfile,openArchive};
 }

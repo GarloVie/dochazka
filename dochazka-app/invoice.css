@@ -61,3 +61,10 @@
 .inv #invMailForm{display:flex;flex-direction:column;flex:1}
 .inv-mail-fields textarea.inp{min-height:110px}
 .inv #invDraftGoto{border:1px solid var(--ink);height:auto;padding:10px 6px}
+
+.profile-archive{padding:0 20px 16px}
+#vInvoiceArchive .inv-archive-list{list-style:none;padding:0;margin:16px 0 0}
+.inv-archive-list li{border-top:1px solid #dfe4ec;padding:12px 0 3px}
+.inv-archive-list li strong{display:block;overflow-wrap:anywhere}
+.inv-archive-actions{display:flex;flex-wrap:wrap;gap:0 14px}
+.inv-archive-actions .inv-link{padding-left:0}

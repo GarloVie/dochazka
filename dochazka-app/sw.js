@@ -1,6 +1,6 @@
-const C='dochazka-v19-terminy';
+const C='dochazka-v21-uvod';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png',
- './invoice.css?v=faktura-4','./ares.mjs?v=texty-1','./invoice-core.mjs?v=texty-1','./invoice-ui.mjs?v=terminy-1','./invoice-calendar.mjs?v=terminy-1','./invoice-mail-copy.mjs?v=faktura-6','./invoice-pdf.mjs?v=texty-1','./attendance-mail.mjs?v=vykaz-mail-1','./gmail-auth.mjs','./gmail-draft.mjs?v=texty-1',
+ './invoice.css?v=archiv-1','./ares.mjs?v=texty-1','./invoice-core.mjs?v=texty-1','./invoice-ui.mjs?v=archiv-1','./invoice-archive.mjs?v=archiv-1','./invoice-calendar.mjs?v=terminy-1','./invoice-mail-copy.mjs?v=faktura-6','./invoice-pdf.mjs?v=texty-1','./attendance-mail.mjs?v=vykaz-mail-1','./gmail-auth.mjs','./gmail-draft.mjs?v=texty-1',
  './invoice-vendor/pdf.min.mjs','./invoice-vendor/pdf.worker.min.mjs','./invoice-vendor/jspdf.umd.min.js','./invoice-vendor/DejaVuSans.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dochazka-v')&&x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
