@@ -1,23 +1,26 @@
 import {gmailGuest} from './gmail-auth.mjs';
-import {createGmailDraft, isDraftRecipient, makeDraft} from './gmail-draft.mjs?v=texty-1';
+import {createGmailDraft, findGmailDraftUrl, GMAIL_DRAFTS_URL, isDraftRecipient, makeDraft} from './gmail-draft.mjs?v=koncept-1';
 
 export function connectAttendanceMail({clientId, button, status, draftsLink, isOpen, snapshot, build, onIncomplete}) {
   const gmail = gmailGuest(clientId);
   let ready = false, inFlight = false, currentVisit = 0, last = null;
 
-  function showOutcome(outcome) {
+  function showOutcome({outcome, url}) {
+    draftsLink.href = url || GMAIL_DRAFTS_URL;
     draftsLink.textContent = outcome === 'saved' ? 'ODESLAT E-MAIL' : 'OTEVŘÍT ROZEPSANÉ';
     draftsLink.hidden = false;
     button.disabled = true;
     button.hidden = true;
     status.textContent = outcome === 'saved'
-      ? 'Koncept s výkazem je uložený. Tlačítko otevře Rozepsané v Gmailu, kde zprávu odešlete ručně.'
+      ? (url
+        ? 'Koncept s výkazem je uložený. Tlačítko otevře přímo koncept v Gmailu. Zprávu odešlete ručně.'
+        : 'Koncept s výkazem je uložený. Najdete ho v Rozepsaných v Gmailu.')
       : 'Uložení se nepotvrdilo. Před dalším pokusem zkontrolujte složku Rozepsané.';
   }
 
   function enable(visit) {
     if (!isOpen(visit)) return;
-    if (last && last.key === JSON.stringify(snapshot())) { showOutcome(last.outcome); return; }
+    if (last && last.key === JSON.stringify(snapshot())) { showOutcome(last); return; }
     draftsLink.hidden = true;
     button.hidden = false;
     button.textContent = 'PŘIPRAVIT E-MAIL';
@@ -51,7 +54,7 @@ export function connectAttendanceMail({clientId, button, status, draftsLink, isO
       return;
     }
     const key = JSON.stringify(input);
-    if (last?.key === key) { showOutcome(last.outcome); return; }
+    if (last?.key === key) { showOutcome(last); return; }
     inFlight = true;
     button.disabled = true;
     draftsLink.hidden = true;
@@ -66,15 +69,16 @@ export function connectAttendanceMail({clientId, button, status, draftsLink, isO
       // Changing view while selecting the account or building the workbook cancels the upload.
       if (!isOpen(visit)) return;
       uploading = true;
-      await createGmailDraft(token, payload);
-      last = {key, outcome:'saved'};
-      if (isOpen(visit)) showOutcome('saved');
+      const draftId = await createGmailDraft(token, payload);
+      const url = await findGmailDraftUrl(token,draftId);
+      last = {key, outcome:'saved', url};
+      if (isOpen(visit)) showOutcome(last);
     } catch (error) {
       const uncertain = uploading && (error instanceof TypeError || error instanceof SyntaxError ||
         error?.message?.startsWith('Gmail nepotvrdil'));
       if (uncertain) last = {key, outcome:'uncertain'};
       if (isOpen(visit)) {
-        if (uncertain) showOutcome('uncertain');
+        if (uncertain) showOutcome(last);
         else status.textContent = error?.message || 'Koncept se nepodařilo uložit.';
       }
     } finally {

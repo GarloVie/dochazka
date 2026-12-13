@@ -134,7 +134,7 @@ textarea.inp{height:auto;min-height:150px;padding:10px 12px;line-height:1.45;res
 .toast button{background:var(--ink);color:var(--yel);border:0;min-height:36px;padding:0 12px;font-weight:700;letter-spacing:1px}
 </style>
 <link rel="stylesheet" href="invoice.css?v=archiv-1">
-<meta name="dochazka-gmail-client-id" content="126258618235-3kq5nmu8slrt5t4lunicm5ccc3q45bjl.apps.googleusercontent.com">
+<meta name="dochazka-gmail-client-id" content="126258618235-76dr5d6gftfks8jvi3mbknod8i6or99u.apps.googleusercontent.com">
 </head>
 <body>
 
@@ -804,7 +804,7 @@ function openReportMail(visit) {
   if (attendanceMail) { attendanceMail.open(visit); return; }
   reportButton.disabled = true;
   reportButton.textContent = 'NAČÍTÁM GMAIL…';
-  attendanceMailLoading ??= import('./attendance-mail.mjs?v=vykaz-mail-1').then(mod => {
+  attendanceMailLoading ??= import('./attendance-mail.mjs?v=koncept-1').then(mod => {
     attendanceMail = mod.connectAttendanceMail({
       clientId, button:reportButton, status:reportMailStatus, draftsLink:reportDraftsLink,
       isOpen:reportIsOpen, build,
@@ -868,7 +868,7 @@ $('xMail').addEventListener('click', () => {
 let invoiceApp;
 function openInvoicePanel(panel) {
   const openingView = document.querySelector('.view.on')?.id;
-  invoiceApp ??= import('./invoice-ui.mjs?v=finalni-1').then(mod=>mod.connectInvoice({
+  invoiceApp ??= import('./invoice-ui.mjs?v=koncept-finalni-1').then(mod=>mod.connectInvoice({
     show: id=>show(id,true),
     reportMonth: ()=>ym,
     getProfile: ()=>({...st.invoiceProfile, sellerName:st.invoiceProfile?.sellerName || st.profile.name || ''}),

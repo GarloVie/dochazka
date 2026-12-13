@@ -4,7 +4,7 @@ Mobilní aplikace pro měsíční pracovní docházku s exportem do šablony eah
 
 ## Odeslání výkazu
 
-Ve **Výkazu** tlačítko **PŘIPRAVIT E-MAIL** uloží do vybraného Gmail účtu koncept s výkazem ve formátu XLSX. Příjemce a text vycházejí z profilu docházky. Po uložení se zobrazí **ODESLAT E-MAIL**, které otevře Rozepsané v Gmailu. Odeslání provedete ručně. Stažení souboru a otevření e-mailu bez přílohy slouží jako náhradní možnosti.
+Ve **Výkazu** tlačítko **PŘIPRAVIT E-MAIL** uloží do vybraného Gmail účtu koncept s výkazem ve formátu XLSX. Příjemce a text vycházejí z profilu docházky. Po uložení se zobrazí **ODESLAT E-MAIL**, které otevře přímo uložený koncept, pokud Gmail vrátí odkaz; jinak otevře Rozepsané. Odeslání provedete ručně. Stažení souboru a otevření e-mailu bez přílohy slouží jako náhradní možnosti.
 
 ## Faktura
 
@@ -19,8 +19,12 @@ Jednotkové testy: `node --test tests/*.test.mjs`.
 
 V nastavení dodavatele a odběratele lze na výslovný klik načíst název, sídlo a případné DIČ z veřejného ARES. Prohlížeč při tom odešle jen zadané IČO, bez přihlašování a bez dat objednávek. Přepsání jiného už vyplněného údaje vyžaduje potvrzení ve formuláři. Plátcovství DPH, kontakt a bankovní údaje se nedoplňují. Bez internetu zůstává ruční zadání funkční.
 
-Pod stažením je **PŘIPRAVIT K FAKTURACI**. Pro faktury jde v nastavení uložit nezávislý výchozí e-mail příjemce, předmět a text. Adresa pro docházku se nepoužije. Tlačítko nejprve zobrazí rozpracovanou zprávu. Teprve po výslovném potvrzení a přihlášení uloží PDF do konceptu vybraného účtu Gmail. Po uložení se zobrazí **POSLAT E-MAIL**, které otevře Rozepsané v Gmailu. Zprávu odešlete ručně. Tvorba náhledu a stažení zůstávají offline; k uložení konceptu je nutný internet a Gmail účet povolený v testovacím projektu Google.
+Pod stažením je **PŘIPRAVIT K FAKTURACI**. Pro faktury jde v nastavení uložit nezávislý výchozí e-mail příjemce, předmět a text. Adresa pro docházku se nepoužije. Tlačítko nejprve zobrazí rozpracovanou zprávu. Teprve po výslovném potvrzení a přihlášení uloží PDF do konceptu vybraného účtu Gmail. Po uložení se zobrazí **POSLAT E-MAIL**, které otevře přímo uložený koncept, pokud Gmail vrátí odkaz; jinak otevře Rozepsané. Zprávu odešlete ručně. Tvorba náhledu a stažení zůstávají offline; k uložení konceptu je nutný internet a Gmail účet povolený v testovacím projektu Google.
 
 ## Odeslané faktury
 
 V **Profil → Odeslané faktury** lze přidat PDF, otevřít nebo stáhnout uložené doklady a odebrat je z přehledu. Po ručním odeslání v Gmailu lze v aplikaci zvolit **ULOŽIT MEZI ODESLANÉ**. Ukládá se původní PDF z konceptu. Aplikace sama nečte, zda byl e-mail odeslaný. Přehled je jen v prohlížeči, nesynchronizuje se a PDF nejsou součástí zálohy docházky.
+
+### Přímé otevření konceptu
+
+Koncept s přílohou vždy vytvoří standardní Gmail API. Aplikace se pak pokusí načíst pouze metadata tohoto konceptu pomocí Google Gmail MCP metody `get_draft` a použít její `viewUrl`. Nevolá AI model, nezískává obsah pošty a zprávu neodesílá. Pokud služba či odkaz nejsou dostupné, nezakládá duplikát a nabídne Rozepsané. Přímý odkaz vyžaduje povolený Gmail MCP a OAuth klient způsobilý pro tuto službu podle [pokynů Googlu](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server).

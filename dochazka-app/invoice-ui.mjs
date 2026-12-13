@@ -3,7 +3,7 @@ import {defaultDue,invoiceDates,invoicePeriod} from './invoice-calendar.mjs?v=te
 import {buildInvoicePdf, openInvoicePreview, readOrder} from './invoice-pdf.mjs?v=finalni-1';
 import {aresIco, aresLookup} from './ares.mjs?v=texty-1';
 import {gmailGuest} from './gmail-auth.mjs';
-import {createGmailDraft, isDraftRecipient, makeDraft} from './gmail-draft.mjs?v=texty-1';
+import {createGmailDraft, findGmailDraftUrl, GMAIL_DRAFTS_URL, isDraftRecipient, makeDraft} from './gmail-draft.mjs?v=koncept-1';
 import {invoiceMailCopy} from './invoice-mail-copy.mjs?v=faktura-6';
 import {archiveInvoice,listArchivedInvoices,removeArchivedInvoice} from './invoice-archive.mjs?v=archiv-1';
 
@@ -397,7 +397,7 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
   const mailFields=[$('invMailTo'),$('invMailSubject'),$('invMailBody')];
   const clientId=document.querySelector('meta[name="dochazka-gmail-client-id"]')?.content.trim();
   const gmail=clientId?gmailGuest(clientId):null;
-  let mailInput=null, mailPending=false, lastDraftKey='', ambiguousKey='', lastDraftPdf=null, archiving=false;
+  let mailInput=null, mailPending=false, lastDraftKey='', ambiguousKey='', lastDraftPdf=null, lastDraftUrl=null, archiving=false;
   let mailEpoch=0;
   window.addEventListener('popstate', ()=>{
     mailEpoch++;
@@ -409,12 +409,16 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
   const mailValues=()=>[mailFields[0].value.trim(),mailFields[1].value.trim(),mailFields[2].value];
   const mailKey=(input,values)=>JSON.stringify([input,...values]);
   function showDraftOutcome(saved, focus=false) {
+    const url = saved ? lastDraftUrl : null;
+    draftGoto.href = url || GMAIL_DRAFTS_URL;
     archiveConfirm.hidden=true;
     setText(draftGoto,saved ? 'POSLAT E-MAIL' : 'OTEVŘÍT ROZEPSANÉ');
     draftButton.hidden=true;
     draftGoto.hidden=false;
     mailMessage(saved
-      ? 'Koncept s fakturou je uložený. Tlačítko otevře Rozepsané v Gmailu, kde zprávu odešlete ručně.'
+      ? (url
+        ? 'Koncept s fakturou je uložený. Tlačítko otevře přímo koncept v Gmailu. Zprávu odešlete ručně.'
+        : 'Koncept s fakturou je uložený. Najdete ho v Rozepsaných v Gmailu.')
       : 'Uložení se nepotvrdilo. Před dalším pokusem zkontrolujte Rozepsané v Gmailu.',!saved);
     if(focus) draftGoto.focus({preventScroll:true});
   }
@@ -489,7 +493,8 @@ export function connectInvoice({show, reportMonth, getProfile, saveProfile}) {
       const message=await makeDraft({recipient,subject,body,filename:invoiceFilename(input.meta),attachment});
       if(!active()) return;
       uploading=true;
-      await createGmailDraft(token,message);
+      const draftId=await createGmailDraft(token,message);
+      lastDraftUrl=await findGmailDraftUrl(token,draftId);
       lastDraftKey=key;
       lastDraftPdf={blob:attachment,name:invoiceFilename(input.meta)};
       if(active()) showDraftOutcome(true,true);
